@@ -148,6 +148,129 @@ python evaluate.py --image path/to/flower.jpg
 - Use class weighting or balanced sampling to improve daisy recall
 - Build a small demo app around the exported ONNX model
 
+## Project Structure
+
+The project is organised as a modular Python project. Each file has one responsibility, and `config.yaml` holds every parameter in one place.
+
+```text
+End-to-End-Flower-Classification-Using-Yolov8/
+├── config.yaml          # All parameters (dataset, model, training, output)
+├── dataset.py           # Data loading: extraction + YOLO folder structuring
+├── model.py             # YOLO model loading + device selection
+├── train.py             # Training loop / entry point (--eval option)
+├── evaluate.py          # Testing: metrics, report, confusion matrix, ONNX, --image
+├── requirements.txt     # Python dependencies
+├── README.md            # Documentation and short report
+└── Flower_Classification.ipynb   # End-to-end notebook version
+```
+
+### How the files connect
+
+```text
+config.yaml ──► dataset.py ──► dataset_yolo_cls/ (train/val/test folders)
+     │                                │
+     ├────────► model.py ──► YOLOv8n-cls (pretrained)
+     │                                │
+     └────────► train.py ──► best.pt (trained weights)
+                                  │
+                    evaluate.py ──┤──► test metrics + classification report
+                                  ├──► confusion_matrix.png
+                                  └──► best.onnx (deployment export)
+```
+
+- **`config.yaml`** is read first by every script, so changing epochs, image size, batch size or paths means editing one file only.
+- **`dataset.py`** prepares the data: it finds the dataset (zip file, or the attached Kaggle input folder), extracts it, detects split vs unsplit structure, and builds `dataset_yolo_cls/train|val|test/<class>/`.
+- **`model.py`** selects the device (GPU if available, otherwise CPU) and loads the pretrained YOLOv8 classification model.
+- **`train.py`** connects config + dataset + model and runs fine-tuning; the best weights are saved as `best.pt`. With `--eval` it runs evaluation immediately after training.
+- **`evaluate.py`** loads `best.pt`, evaluates on the test split, prints the classification report, saves the confusion matrix, exports ONNX, and can predict a single image with `--image`.
+
+## Tech Stack
+
+| Area | Tools |
+| --- | --- |
+| Language | Python 3 |
+| Deep learning | PyTorch, Ultralytics YOLOv8 (`yolov8n-cls`) |
+| Data handling | pandas, NumPy, Pillow |
+| Evaluation | scikit-learn (classification report, confusion matrix) |
+| Visualisation | matplotlib, seaborn |
+| Configuration | YAML (`config.yaml`) |
+| Deployment export | ONNX |
+| Environments | Google Colab (Tesla T4), Kaggle (Tesla T4) |
+
+## Dataset Details
+
+- **Source file:** `Flowers_Classification_dataset.zip`
+- **Classes:** daisy (2,885 images), dandelion (4,036 images) — 6,921 images in total
+- **Splits:** train 6,375 · validation 364 · test 182 (pre-split in the archive)
+- **Image formats supported by the loader:** jpg, jpeg, png, bmp, webp, tif, tiff
+- **Class balance:** imbalanced (dandelion ≈ 58% of images), so per-class metrics are reported
+- **EDA performed:** image count per class and split (bar chart), sample image per class with dimensions
+
+On Kaggle the same dataset is attached as extracted folders (`Flowers_Classification_dataset/train|val|test`) instead of a zip; `dataset.py` detects and uses either form automatically.
+
+## Model Details
+
+| Item | Value |
+| --- | --- |
+| Architecture | YOLOv8n-cls (nano classification variant) |
+| Pretrained weights | `yolov8n-cls.pt` (ImageNet pretraining, transfer learning) |
+| Parameters | ~1.44 million (1,437,442) |
+| Input size | 224 × 224 |
+| Output | 2 class probabilities (daisy, dandelion) |
+| Augmentation | Ultralytics defaults (RandAugment, horizontal flip, HSV jitter, random erasing) |
+| Optimiser / LR | Ultralytics auto (initial LR 0.01) |
+| Early stopping | patience 10 epochs |
+| Inference speed | ~2.1 ms/image on Tesla T4 |
+
+## Experiments and Results
+
+Two complete runs were performed with the same configuration (25 epochs max, 224px, batch 32, seed 42):
+
+| Run | Environment | Epochs completed | Test top-1 accuracy |
+| --- | --- | --- | --- |
+| Notebook run | Google Colab (T4) | 25 | **0.9560** |
+| Modular run | Kaggle (T4) | 16 (early stopping) | **0.9451** |
+
+Modular-run classification report (test split, 182 images):
+
+| Class | Precision | Recall | F1-score | Support |
+| --- | --- | --- | --- | --- |
+| Daisy | 0.9241 | 0.9481 | 0.9359 | 77 |
+| Dandelion | 0.9612 | 0.9429 | 0.9519 | 105 |
+| **Accuracy** |  |  | **0.9451** | **182** |
+
+Both runs confirm the same conclusion: the model separates daisy from dandelion reliably (about 95% accuracy), with errors concentrated on visually similar images. Validation accuracy in the modular run reached 0.967.
+
+## Outputs Produced
+
+- `best.pt` — best trained YOLOv8 weights
+- `best.onnx` — exported ONNX model (5.5 MB) for deployment outside PyTorch
+- `confusion_matrix.png` — test-split confusion matrix
+- `results.csv` + training curves — loss and accuracy per epoch
+- Sample prediction visualisations with confidence scores
+
+## Reproducibility
+
+- Fixed seed (42) across Python, NumPy, PyTorch and the YOLOv8 trainer
+- All parameters in `config.yaml`; no hard-coded settings inside the scripts
+- Dependencies pinned by name in `requirements.txt`
+- Same pipeline runs in Colab, Kaggle, or locally with a GPU/CPU
+
+## Troubleshooting
+
+| Issue | Fix |
+| --- | --- |
+| `ModuleNotFoundError: No module named 'ultralytics'` | Run `pip install -r requirements.txt` first |
+| `Dataset zip not found` | Place `Flowers_Classification_dataset.zip` next to the scripts, or attach the dataset on Kaggle (auto-detected) |
+| No GPU available | Training still runs on CPU, only slower; reduce epochs or image size in `config.yaml` |
+| Results folder path differs (`runs/classify/runs/classify/...`) | Handled automatically by fallback path checks in `train.py` / `evaluate.py` |
+| ONNX export asks for extra packages | Ultralytics auto-installs `onnx`, `onnxruntime`, `onnxslim` during export |
+
+## Kaggle Notebook
+
+The full pipeline, including the modular project files and their training/evaluation outputs, is also available as a Kaggle notebook under the account `arfin1403` (Flower Classification).
+
+
 ## Author
 
 **Arfin Mahmud** — Aspiring Data Scientist, MSc in Statistics (University of Chittagong)
