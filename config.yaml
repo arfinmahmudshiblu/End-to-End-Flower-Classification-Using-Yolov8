@@ -1,0 +1,36 @@
+data:
+  zip_path: "Flowers_Classification_dataset.zip"
+  extract_dir: "dataset_extracted"
+  yolo_data_dir: "dataset_yolo_cls"
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  image_extensions:
+    - ".jpg"
+    - ".jpeg"
+    - ".png"
+    - ".bmp"
+    - ".webp"
+    - ".tif"
+    - ".tiff"
+  seed: 42
+
+model:
+  weights: "yolov8n-cls.pt"   # Options: yolov8n-cls.pt, yolov8s-cls.pt, yolov8m-cls.pt
+  imgsz: 224
+  device: "auto"              # "auto", "cpu", or GPU index (e.g., 0)
+
+train:
+  epochs: 25
+  batch_size: 32
+  patience: 10
+  lr0: 0.01
+  workers: 4
+  project: "runs/classify"
+  name: "flower_yolov8"
+  exist_ok: true
+
+evaluate:
+  split: "auto"               # "auto" (prefers test if available, else val), "val", or "test"
+  output_dir: "outputs/evaluation"
+  export_onnx: true
