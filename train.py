@@ -23,7 +23,7 @@ def find_best_weights(config):
     raise FileNotFoundError("best.pt not found under " + str(base))
 
 
-def main():
+def main(run_eval=False):
     config = load_config()
     device = get_device()
     yolo_dir, class_names = prepare_dataset(config)
@@ -43,7 +43,13 @@ def main():
         verbose=True,
     )
     print("Best weights:", find_best_weights(config))
+    if run_eval:
+        import evaluate
+        evaluate.main()
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser(description="Train YOLOv8 flower classifier")
+    parser.add_argument("--eval", action="store_true", help="Run evaluation after training")
+    main(run_eval=parser.parse_args().eval)

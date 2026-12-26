@@ -56,5 +56,28 @@ def main():
         print("Exported ONNX model to:", onnx_path)
 
 
+def predict_single_image(image_path):
+    """Predict the flower class for one image and print top predictions."""
+    config = load_config()
+    device = get_device()
+    model = load_best_model(find_best_weights(config))
+    results = model.predict(source=str(image_path),
+                            imgsz=config["training"]["image_size"],
+                            device=device, verbose=False)
+    result = results[0]
+    predictions = [(result.names[i], round(float(c) * 100, 2))
+                   for i, c in zip(result.probs.top5, result.probs.top5conf)]
+    print("Top predictions:", predictions)
+    return predictions
+
+
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser(description="Evaluate YOLOv8 flower classifier")
+    parser.add_argument("--image", type=str, default=None,
+                        help="Path to a single flower image to predict")
+    args = parser.parse_args()
+    if args.image:
+        predict_single_image(args.image)
+    else:
+        main()

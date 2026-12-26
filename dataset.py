@@ -96,3 +96,8 @@ def build_yolo_structure(config, data_root):
 def prepare_dataset(config):
     data_root = extract_dataset(config)
     return build_yolo_structure(config, data_root)
+
+if __name__ == "__main__":
+    import yaml
+    with open("config.yaml", encoding="utf-8") as f:
+        prepare_dataset(yaml.safe_load(f))

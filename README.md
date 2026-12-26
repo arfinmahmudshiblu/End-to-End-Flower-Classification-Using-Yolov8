@@ -121,7 +121,18 @@ The best model was evaluated on the held-out **test split (182 images)**:
 3. Run all cells in order: setup → dataset extraction → structuring → EDA → training → curves → evaluation → sample predictions → ONNX export.
 
 ```bash
-pip install ultralytics scikit-learn seaborn pandas matplotlib pillow
+pip install -r requirements.txt
+
+# Option 1: Train + Evaluate together
+python train.py --eval
+
+# Option 2: Step by step
+python dataset.py
+python train.py
+python evaluate.py
+
+# Single image prediction
+python evaluate.py --image path/to/flower.jpg
 ```
 
 ## Limitations
