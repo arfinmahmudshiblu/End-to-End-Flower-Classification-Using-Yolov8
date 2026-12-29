@@ -264,7 +264,6 @@ Both runs confirm the same conclusion: the model separates daisy from dandelion 
 | `Dataset zip not found` | Place `Flowers_Classification_dataset.zip` next to the scripts, or attach the dataset on Kaggle (auto-detected) |
 | No GPU available | Training still runs on CPU, only slower; reduce epochs or image size in `config.yaml` |
 | Results folder path differs (`runs/classify/runs/classify/...`) | Handled automatically by fallback path checks in `train.py` / `evaluate.py` |
-| ONNX export asks for extra packages | Ultralytics auto-installs `onnx`, `onnxruntime`, `onnxslim` during export |
 
 ## Kaggle Notebook
 
