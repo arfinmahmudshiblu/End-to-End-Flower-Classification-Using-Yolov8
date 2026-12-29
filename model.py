@@ -5,6 +5,7 @@ from ultralytics import YOLO
 
 
 def get_device():
+    """Return GPU device 0 when CUDA is available, otherwise CPU."""
     device = 0 if torch.cuda.is_available() else "cpu"
     print(f"PyTorch {torch.__version__} | CUDA: {torch.cuda.is_available()} | device: {device}")
     return device
