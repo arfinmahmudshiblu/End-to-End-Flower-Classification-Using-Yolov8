@@ -51,7 +51,6 @@ The notebook is organised as a 9-step end-to-end pipeline:
 6. **Training curves** — reads `results.csv` and plots training/validation loss and top-1/top-5 accuracy per epoch.
 7. **Evaluation** — loads the best weights (`best.pt`), evaluates on the **test split**, and produces a per-class classification report and confusion matrix with scikit-learn.
 8. **Sample predictions** — visualises random test predictions with true label, predicted label and confidence, and provides a `predict_flower()` helper for single-image inference with top-k probabilities.
-9. **Model export** — exports the trained model to **ONNX** format (`best.onnx`, 5.5 MB) so it can be deployed outside PyTorch.
 
 **Training configuration:**
 
@@ -87,7 +86,6 @@ The best model was evaluated on the held-out **test split (182 images)**:
 - The model classified **174 of 182 test images correctly** (95.6% accuracy).
 - Performance is balanced across both classes: F1-scores of 0.9474 (daisy) and 0.9623 (dandelion), so the class imbalance did not seriously hurt the minority class.
 - Daisy recall (0.9351) is the weakest number: a few daisies were predicted as dandelions, which is understandable because the two flowers can look similar in colour and shape.
-- Inference is fast: about **2.1 ms per image** on the T4 GPU, and the exported ONNX model is only 5.5 MB, so the model is practical for deployment.
 
 ### 5. Problems Faced and How I Solved Them
 
@@ -98,7 +96,6 @@ The best model was evaluated on the held-out **test split (182 images)**:
 | **Class imbalance** — dandelion images (4,036) outnumber daisy images (2,885), so overall accuracy alone could hide weak performance on daisies. | Checked per-class precision, recall and F1-score plus a confusion matrix on the test split, instead of trusting accuracy alone. |
 | **Nested output folders** — Ultralytics saved results under a nested path (`runs/classify/runs/classify/flower_yolov8`), so the expected `results.csv` and `best.pt` paths did not exist. | Added fallback path handling that checks both the expected and nested locations before loading results and best weights. |
 | **Harmless thread error during evaluation** — a `ConnectionResetError` appeared from PyTorch's pin-memory thread while evaluating. | Verified it did not affect the results: evaluation completed and printed the top-1/top-5 accuracy correctly, so it was treated as a non-fatal runtime warning. |
-| **ONNX export dependencies** — the `onnx`, `onnxruntime` and `onnxslim` packages were missing at export time. | Ultralytics' auto-update installed them automatically, and the export then completed successfully (`best.onnx`, 5.5 MB). |
 | **Reproducibility** — random shuffling and training could give different results each run. | Fixed the random seed (42) across Python, NumPy and PyTorch, and passed the same seed to the YOLOv8 trainer. |
 
 ---
@@ -112,15 +109,20 @@ The best model was evaluated on the held-out **test split (182 images)**:
 | Dataset | `Flowers_Classification_dataset.zip` — 6,921 images, 2 classes |
 | Test accuracy | **95.6%** (182 test images) |
 | Hardware | Tesla T4 GPU (Google Colab) |
-| Export | ONNX (`best.onnx`, 5.5 MB) |
 
 ## How to Run
 
 1. Open `Flower_Classification.ipynb` in Google Colab and select a **T4 GPU** runtime.
 2. Upload `Flowers_Classification_dataset.zip` to the Colab session (or mount Google Drive and adjust the path).
-3. Run all cells in order: setup → dataset extraction → structuring → EDA → training → curves → evaluation → sample predictions → ONNX export.
+3. Run all cells in order: setup → dataset extraction → structuring → EDA → training → curves → evaluation → sample predictions.
+
+Clone the repository:
 
 ```bash
+git clone https://github.com/arfinmahmudshiblu/End-to-End-Flower-Classification-Using-Yolov8.git
+cd End-to-End-Flower-Classification-Using-Yolov8
+conda create -n cvdev python=3.11 -y
+conda activate cvdev
 pip install -r requirements.txt
 
 # Option 1: Train + Evaluate together
