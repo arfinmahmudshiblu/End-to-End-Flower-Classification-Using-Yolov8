@@ -9,6 +9,7 @@ IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"}
 
 
 def list_images(folder):
+    """List image files directly inside a folder."""
     folder = Path(folder)
     return [p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTS]
 
