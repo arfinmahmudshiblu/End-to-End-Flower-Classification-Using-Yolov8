@@ -1,6 +1,6 @@
 # End-to-End Flower Classification using YOLOv8
 
-A complete end-to-end image classification project that classifies flower images as **daisy** or **dandelion** using the Ultralytics **YOLOv8 classification model (`yolov8n-cls`)**. The pipeline covers dataset preparation, exploratory data analysis (EDA), model training, evaluation with a confusion matrix and classification report, sample predictions, and model export to ONNX for deployment.
+A complete end-to-end image classification project that classifies flower images as **daisy** or **dandelion** using the Ultralytics **YOLOv8 classification model (`yolov8n-cls`)**. The pipeline covers dataset preparation, exploratory data analysis (EDA), model training, evaluation with a confusion matrix and classification report and sample predictions.
 
 **Notebook:** `Flower_Classification.ipynb` (Google Colab, Tesla T4 GPU)
 
@@ -148,7 +148,7 @@ python evaluate.py --image path/to/flower.jpg
 - Add more flower classes and more test images for a more reliable evaluation
 - Try larger models (`yolov8s-cls`, `yolov8m-cls`) and compare accuracy vs speed
 - Use class weighting or balanced sampling to improve daisy recall
-- Build a small demo app around the exported ONNX model
+- Build a small demo app around the trained model
 
 ## Project Structure
 
@@ -160,7 +160,7 @@ End-to-End-Flower-Classification-Using-Yolov8/
 ├── dataset.py           # Data loading: extraction + YOLO folder structuring
 ├── model.py             # YOLO model loading + device selection
 ├── train.py             # Training loop / entry point (--eval option)
-├── evaluate.py          # Testing: metrics, report, confusion matrix, ONNX, --image
+├── evaluate.py          # Testing: metrics, report, confusion matrix, --image
 ├── requirements.txt     # Python dependencies
 ├── README.md            # Documentation and short report
 └── Flower_Classification.ipynb   # End-to-end notebook version
@@ -176,15 +176,14 @@ config.yaml ──► dataset.py ──► dataset_yolo_cls/ (train/val/test fol
      └────────► train.py ──► best.pt (trained weights)
                                   │
                     evaluate.py ──┤──► test metrics + classification report
-                                  ├──► confusion_matrix.png
-                                  └──► best.onnx (deployment export)
+                                  └──► confusion_matrix.png
 ```
 
 - **`config.yaml`** is read first by every script, so changing epochs, image size, batch size or paths means editing one file only.
 - **`dataset.py`** prepares the data: it finds the dataset (zip file, or the attached Kaggle input folder), extracts it, detects split vs unsplit structure, and builds `dataset_yolo_cls/train|val|test/<class>/`.
 - **`model.py`** selects the device (GPU if available, otherwise CPU) and loads the pretrained YOLOv8 classification model.
 - **`train.py`** connects config + dataset + model and runs fine-tuning; the best weights are saved as `best.pt`. With `--eval` it runs evaluation immediately after training.
-- **`evaluate.py`** loads `best.pt`, evaluates on the test split, prints the classification report, saves the confusion matrix, exports ONNX, and can predict a single image with `--image`.
+- **`evaluate.py`** loads `best.pt`, evaluates on the test split, prints the classification report, saves the confusion matrix, and can predict a single image with `--image`.
 
 ## Tech Stack
 
@@ -196,7 +195,6 @@ config.yaml ──► dataset.py ──► dataset_yolo_cls/ (train/val/test fol
 | Evaluation | scikit-learn (classification report, confusion matrix) |
 | Visualisation | matplotlib, seaborn |
 | Configuration | YAML (`config.yaml`) |
-| Deployment export | ONNX |
 | Environments | Google Colab (Tesla T4), Kaggle (Tesla T4) |
 
 ## Dataset Details
@@ -246,7 +244,6 @@ Both runs confirm the same conclusion: the model separates daisy from dandelion 
 ## Outputs Produced
 
 - `best.pt` — best trained YOLOv8 weights
-- `best.onnx` — exported ONNX model (5.5 MB) for deployment outside PyTorch
 - `confusion_matrix.png` — test-split confusion matrix
 - `results.csv` + training curves — loss and accuracy per epoch
 - Sample prediction visualisations with confidence scores
