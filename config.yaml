@@ -17,5 +17,3 @@ training:
   project_dir: "runs/classify"
   run_name: "flower_yolov8"
 
-output:
-  onnx_export: true
