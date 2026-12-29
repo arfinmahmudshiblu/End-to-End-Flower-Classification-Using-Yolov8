@@ -13,6 +13,7 @@ from train import find_best_weights, load_config
 
 
 def main():
+    """Evaluate the trained model on the test split."""
     config = load_config()
     device = get_device()
     yolo_dir = Path(config["dataset"]["yolo_data_dir"])
