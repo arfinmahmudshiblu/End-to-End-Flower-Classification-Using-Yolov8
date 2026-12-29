@@ -1,4 +1,4 @@
-"""Evaluation: test metrics, classification report, confusion matrix, ONNX export."""
+"""Evaluation: test metrics, classification report, confusion matrix."""
 
 from pathlib import Path
 
@@ -51,9 +51,6 @@ def main():
     plt.savefig("confusion_matrix.png")
     print("Saved confusion_matrix.png")
 
-    if config["output"]["onnx_export"]:
-        onnx_path = model.export(format="onnx", imgsz=img_size)
-        print("Exported ONNX model to:", onnx_path)
 
 
 def predict_single_image(image_path):
