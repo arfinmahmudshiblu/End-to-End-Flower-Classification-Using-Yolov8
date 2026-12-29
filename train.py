@@ -9,6 +9,7 @@ from model import get_device, load_model
 
 
 def load_config(path="config.yaml"):
+    """Load project settings from the YAML config file."""
     with open(path, "r", encoding="utf-8") as file:
         return yaml.safe_load(file)
 
