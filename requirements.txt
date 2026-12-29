@@ -3,6 +3,7 @@ torch
 scikit-learn
 seaborn
 pandas
+numpy
 matplotlib
 pillow
 pyyaml
